@@ -1,11 +1,15 @@
-import { useCurrentEditor, useEditorState } from '@tiptap/react';
 import { Skeleton } from '@morgan-wrestling/ui/components/ui/skeleton';
-import { ToggleGroup, ToggleGroupItem } from '@morgan-wrestling/ui/components/ui/toggle-group';
+import {
+	ToggleGroup,
+	ToggleGroupItem,
+} from '@morgan-wrestling/ui/components/ui/toggle-group';
 import { cn } from '@morgan-wrestling/ui/lib/utils';
+import { useCurrentEditor, useEditorState } from '@tiptap/react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import {
 	TextAlignCenterIcon,
 	TextAlignEndIcon,
+	TextAlignJustifyIcon,
 	TextAlignStartIcon,
 } from 'lucide-react';
 import { useMemo } from 'react';
@@ -32,6 +36,7 @@ export const TextAlignToggle = ({
 			isLeft: editor?.isActive({ textAlign: 'left' }),
 			isCenter: editor?.isActive({ textAlign: 'center' }),
 			isRight: editor?.isActive({ textAlign: 'right' }),
+			isJustify: editor?.isActive({ textAlign: 'justify' }),
 		}),
 	});
 
@@ -39,8 +44,14 @@ export const TextAlignToggle = ({
 		if (editorState?.isLeft) return 'left';
 		if (editorState?.isCenter) return 'center';
 		if (editorState?.isRight) return 'right';
+		if (editorState?.isJustify) return 'justify';
 		return 'left';
-	}, [editorState?.isLeft, editorState?.isCenter, editorState?.isRight]);
+	}, [
+		editorState?.isLeft,
+		editorState?.isCenter,
+		editorState?.isRight,
+		editorState?.isJustify,
+	]);
 
 	if (!editor || !editorState) {
 		return <Skeleton className={cn(textAlignVariants({ size }))} />;
@@ -68,6 +79,9 @@ export const TextAlignToggle = ({
 			</ToggleGroupItem>
 			<ToggleGroupItem value='right' aria-label='set-right-align'>
 				<TextAlignEndIcon />
+			</ToggleGroupItem>
+			<ToggleGroupItem value='justify' aria-label='set-justify-align'>
+				<TextAlignJustifyIcon />
 			</ToggleGroupItem>
 		</ToggleGroup>
 	);

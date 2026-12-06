@@ -1,19 +1,23 @@
 import {
 	type Content,
+	type Editor,
 	EditorContent,
 	EditorContext,
 	useEditor,
 } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
-import { useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { cn } from '../../lib/utils';
 import Blockquote from './extensions/blockquote';
 import Heading from './extensions/headings';
 import Highlight from './extensions/highlight';
+import Image, { ImageUpload } from './extensions/image';
 import Subscript from './extensions/subscript';
 import Superscript from './extensions/superscript';
 import TextAlign from './extensions/text-align';
+import YouTube from './extensions/youtube';
 import LivePreview from './live-preview';
+import { useMedia } from './media-context';
 import { Toolbar } from './toolbar';
 
 import type { RichTextValue } from './types';
@@ -51,13 +55,16 @@ const extensions = [
 			},
 		},
 		listItem: {
-			HTMLAttributes: {
-				class: 'dkdkd',
-			},
+			HTMLAttributes: {},
 		},
 		link: {
+			openOnClick: false,
+			autolink: true,
+			defaultProtocol: 'https',
 			HTMLAttributes: {
-				class: 'text-blue-500 hover:underline', //actually make these look better prolly.
+				class:
+					'text-blue-500 underline underline-offset-2 hover:text-blue-600 cursor-pointer',
+				rel: 'noopener noreferrer nofollow',
 			},
 		},
 		strike: {
@@ -67,7 +74,7 @@ const extensions = [
 		},
 		bold: {
 			HTMLAttributes: {
-				class: 'font-bold text-blue-400',
+				class: 'font-bold',
 			},
 		},
 		italic: {
@@ -89,6 +96,8 @@ const extensions = [
 	Blockquote,
 	Highlight,
 	TextAlign,
+	Image,
+	YouTube,
 ];
 
 type TextEditorProps = {
@@ -121,6 +130,33 @@ const TextEditor = ({
 	'aria-labelledby': ariaLabelledBy,
 	'aria-invalid': ariaInvalid,
 }: TextEditorProps) => {
+	// Read through a ref: the editor is built once, but the media API can change.
+	const media = useMedia();
+	const mediaRef = useRef(media);
+	mediaRef.current = media;
+	const onChangeRef = useRef(onChange);
+	const onBlurRef = useRef(onBlur);
+	onChangeRef.current = onChange;
+	onBlurRef.current = onBlur;
+	const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+	const dirty = useRef(false);
+	const editorRef = useRef<Editor | null>(null);
+
+	/** Serialize and emit now, if there are unsent edits. */
+	const flush = useCallback(() => {
+		if (timer.current) {
+			clearTimeout(timer.current);
+			timer.current = null;
+		}
+		const current = editorRef.current;
+		if (!dirty.current || !current || current.isDestroyed) return;
+		dirty.current = false;
+		onChangeRef.current?.({
+			html: current.getHTML(),
+			json: JSON.stringify(current.getJSON()),
+		});
+	}, []);
+
 	const editor = useEditor({
 		// The admin app server renders, and Tiptap needs the DOM to build a view.
 		immediatelyRender: false,
@@ -132,15 +168,26 @@ const TextEditor = ({
 				...(ariaInvalid ? { 'aria-invalid': 'true' } : {}),
 			},
 		},
-		extensions,
+		extensions: [
+			...extensions,
+			ImageUpload.configure({ getMedia: () => mediaRef.current }),
+		],
 		content: toEditorContent(value),
-		onUpdate: ({ editor }) =>
-			onChange?.({
-				html: editor.getHTML(),
-				json: JSON.stringify(editor.getJSON()),
-			}),
-		onBlur: () => onBlur?.(),
+		onUpdate: () => {
+			dirty.current = true;
+			if (timer.current) clearTimeout(timer.current);
+			timer.current = setTimeout(flush, 250);
+		},
+		onBlur: () => {
+			flush();
+			onBlurRef.current?.();
+		},
 	});
+
+	editorRef.current = editor;
+
+	// Flush pending edits on unmount so the last keystroke is never lost.
+	useEffect(() => flush, [flush]);
 
 	useEffect(() => {
 		editor?.setEditable(editable);

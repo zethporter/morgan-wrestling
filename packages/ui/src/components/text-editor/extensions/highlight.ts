@@ -13,12 +13,16 @@ export const highlightClasses: Record<Colors, string> = {
 
 const Highlight = H.configure({ multicolor: true }).extend({
 	renderHTML({ mark, HTMLAttributes }) {
-		const color = mark.attrs.color as Colors;
+		const color = (mark.attrs.color ?? null) as Colors | null;
 		// Destructure out the style-injecting attributes
 		const { color: _, style: __, ...rest } = HTMLAttributes;
 		return [
 			'mark',
-			{ ...rest, 'data-color': color, class: highlightClasses[color] ?? '' },
+			{
+				...rest,
+				'data-color': color ?? 'amber',
+				class: (color && highlightClasses[color]) || highlightClasses.amber,
+			},
 		];
 	},
 });

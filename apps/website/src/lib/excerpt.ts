@@ -86,6 +86,10 @@ const collect = (node: Node, out: Array<string>): void => {
 		return;
 	}
 
+	// Embeds and images carry no words; never read anything out of them.
+	if (node.type === ELEMENT_NODE && node.name.toLowerCase() === 'iframe')
+		return;
+
 	const isBlock =
 		node.type === ELEMENT_NODE && BLOCK_ELEMENTS.has(node.name.toLowerCase());
 

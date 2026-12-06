@@ -38,7 +38,7 @@ export const QuoteToggle = ({ size }: VariantProps<typeof quoteVariants>) => {
 			disabled={!editorState.canToggleQuote}
 			onClick={() => editor.chain().focus().toggleBlockquote().run()}
 			variant='outline'
-			aria-label='toggle-underline'
+			aria-label='toggle-blockquote'
 		>
 			<QuoteIcon />
 		</Toggle>

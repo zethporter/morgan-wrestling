@@ -28,6 +28,7 @@ import {
 	BlocksIcon,
 	CalendarDaysIcon,
 	HomeIcon,
+	ImagesIcon,
 	SquareKanbanIcon,
 	UsersRoundIcon,
 } from 'lucide-react';
@@ -41,6 +42,8 @@ const MANAGE_USERS: PermissionRequest = { user: ['list'] };
 const READ_SETTINGS: PermissionRequest = { setting: ['read'] };
 const READ_TEAMS: PermissionRequest = { team: ['read'] };
 const READ_CALENDARS: PermissionRequest = { calendar: ['read'] };
+
+const MANAGE_MEDIA: PermissionRequest = { media: ['list'] };
 
 const sidebarItems = linkOptions([
 	{
@@ -69,6 +72,13 @@ const sidebarItems = linkOptions([
 		to: '/calendars',
 		activeProps: { 'data-active': true },
 		permissions: READ_CALENDARS,
+	},
+	{
+		label: 'Images',
+		icon: <ImagesIcon />,
+		to: '/images',
+		activeProps: { 'data-active': true },
+		permissions: MANAGE_MEDIA,
 	},
 	{
 		label: 'Users',

@@ -40,7 +40,7 @@ export const OrderedListToggle = ({
 			disabled={!editorState.canToggleOrderedList}
 			onClick={() => editor.chain().focus().toggleOrderedList().run()}
 			variant='outline'
-			aria-label='toggle-underline'
+			aria-label='toggle-ordered-list'
 		>
 			<ListOrderedIcon />
 		</Toggle>
