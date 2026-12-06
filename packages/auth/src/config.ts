@@ -18,9 +18,6 @@ export interface AuthConfig {
 	appName?: string;
 	adminUserIds?: string[];
 	plugins?: AuthPlugin[];
-	emailAndPassword?: {
-		enabled?: boolean;
-	};
 }
 
 export function createAuth(config: AuthConfig) {

@@ -17,6 +17,7 @@
     "db:local:reset": "bun scripts/dev-db.ts reset",
     "db:migrate:local": "bun scripts/migrate-local.ts",
     "db:seed:local": "bun scripts/seed-local.ts",
+    "test:scripts": "bun test scripts",
     "dev:setup": "bun run db:local:up && bun run db:migrate:local && bun run db:seed:local"
   },
   "workspaces": ["apps/*", "packages/*"]
