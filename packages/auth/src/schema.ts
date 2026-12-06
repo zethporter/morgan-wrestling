@@ -23,6 +23,9 @@ export const user = sqliteTable('user', {
 	banned: integer('banned', { mode: 'boolean' }).default(false),
 	banReason: text('ban_reason'),
 	banExpires: integer('ban_expires', { mode: 'timestamp_ms' }),
+	mustChangePassword: integer('must_change_password', { mode: 'boolean' })
+		.default(false)
+		.notNull(),
 });
 
 export const session = sqliteTable(
@@ -167,6 +170,13 @@ export const invitation = sqliteTable(
 	],
 );
 
+export const rateLimit = sqliteTable('rate_limit', {
+	id: text('id').primaryKey(),
+	key: text('key').notNull().unique(),
+	count: integer('count').notNull(),
+	lastRequest: integer('last_request').notNull(),
+});
+
 export const authRelations = defineRelationsPart(
 	{
 		user,
@@ -177,6 +187,7 @@ export const authRelations = defineRelationsPart(
 		organization,
 		member,
 		invitation,
+		rateLimit,
 	},
 	(r) => ({
 		user: {

@@ -41,11 +41,36 @@ export function createAuth(config: AuthConfig) {
 		emailAndPassword: {
 			enabled: true,
 			autoSignIn: true,
+			// Accounts are created by admins (admin.createUser), never publicly.
+			disableSignUp: true,
+			minPasswordLength: 10,
 		},
 		socialProviders: {
 			google: {
 				clientId: process.env.GOOGLE_CLIENT_ID!,
 				clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+				// Google may only sign in users an admin has already created.
+				disableImplicitSignUp: true,
+			},
+		},
+		user: {
+			additionalFields: {
+				// Set by an admin (server-side only) to force a password change at
+				// next sign-in; cleared by the change-password server fn.
+				mustChangePassword: {
+					type: 'boolean',
+					defaultValue: false,
+					input: false,
+				},
+			},
+		},
+		// getAuth() is built per request on Workers, so in-memory counters would
+		// never accumulate. Persist them in the auth DB instead.
+		rateLimit: {
+			enabled: true,
+			storage: 'database',
+			customRules: {
+				'/sign-in/email': { window: 60, max: 5 },
 			},
 		},
 		plugins: [
