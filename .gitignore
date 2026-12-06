@@ -15,5 +15,6 @@ __unconfig*
 todos.json
 *.db
 
-# Local wrangler/Vite secrets
+# Local development databases and wrangler dev vars (never commit)
+.local/
 .dev.vars

@@ -2,16 +2,15 @@
 #
 # When `.dev.vars` exists, wrangler/the Cloudflare Vite plugin read it INSTEAD of
 # `.env`, so these values shadow any production credentials left in `.env`.
-# Start the databases first (from the repo root):  bun run db:local:up
-# Restart the dev server after editing. `.dev.vars` is gitignored.
+# Start the databases first:  bun run db:local:up
+# Restart the dev server after editing.
 
 TURSO_CONNECTION_URL=http://127.0.0.1:8080
 TURSO_TOKEN=local
 TURSO_BETTER_AUTH_CONNECTION_URL=http://127.0.0.1:8081
 TURSO_BETTER_AUTH_TOKEN=local
 
-# Any long random string; only ever used against the local database.
-BETTER_AUTH_SECRET=replace-me-with-a-random-string-of-32-or-more-characters
+BETTER_AUTH_SECRET=local-dev-secret-not-for-production-0123456789
 # Keep `localhost` (not 127.0.0.1) so session cookies stay on one origin.
 BETTER_AUTH_URL=http://localhost:3000
 

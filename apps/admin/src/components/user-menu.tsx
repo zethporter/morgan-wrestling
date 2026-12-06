@@ -15,20 +15,28 @@ import {
 	DropdownMenuSubTrigger,
 	DropdownMenuTrigger,
 } from '@morgan-wrestling/ui/components/ui/dropdown-menu';
-import { useRouter } from '@tanstack/react-router';
-import { LogOutIcon, MonitorIcon, MoonStarIcon, SunIcon } from 'lucide-react';
+import { useRouteContext, useRouter } from '@tanstack/react-router';
+import {
+	KeyRoundIcon,
+	LogOutIcon,
+	MonitorIcon,
+	MoonStarIcon,
+	SunIcon,
+} from 'lucide-react';
+import { initials } from '#/lib/initials';
 
 export const UserMenu = () => {
 	const router = useRouter();
-	const { data } = authClient.useSession();
+	// Route context, not `useSession()`, so the avatar is right on first paint.
+	const { user } = useRouteContext({ from: '/_protected' });
 	const { theme, setTheme } = useTheme();
 
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger>
 				<Avatar>
-					<AvatarImage src={data?.user.image ?? ''} />
-					<AvatarFallback>ZP</AvatarFallback>
+					<AvatarImage src={user.image ?? ''} />
+					<AvatarFallback>{initials(user.name, user.email)}</AvatarFallback>
 				</Avatar>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent>
@@ -61,6 +69,11 @@ export const UserMenu = () => {
 					</DropdownMenuSub>
 				</DropdownMenuGroup>
 				<DropdownMenuGroup>
+					<DropdownMenuItem
+						onClick={() => router.navigate({ to: '/change-password' })}
+					>
+						<KeyRoundIcon /> Change password
+					</DropdownMenuItem>
 					<DropdownMenuItem
 						onClick={async () => {
 							await authClient.signOut({

@@ -38,6 +38,7 @@ import { NewTeamDialog } from '#/components/new-team';
 import { QuickLinksDialog } from '#/components/quick-links-dialog';
 import { TeamPageDialog } from '#/components/team-page-dialog';
 import { TeamSidebar } from '#/components/team-sidebar';
+import { redirectUnlessAllowed } from '#/lib/route-guards';
 import { deleteTeam } from '#/lib/team-fns';
 import {
 	LAST_TEAM_KEY,
@@ -48,6 +49,8 @@ import {
 } from '#/lib/teams-opts';
 
 export const Route = createFileRoute('/_protected/_layout/teams/$teamId')({
+	beforeLoad: ({ context }) =>
+		redirectUnlessAllowed(context.user.role, { team: ['read'] }),
 	component: RouteComponent,
 	loader: async ({ context, params }) => {
 		if (params.teamId !== NO_TEAMS) {

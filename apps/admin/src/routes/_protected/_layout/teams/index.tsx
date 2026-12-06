@@ -1,7 +1,10 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
+import { redirectUnlessAllowed } from '#/lib/route-guards';
 import { LAST_TEAM_KEY, NO_TEAMS, teamsQueryOptions } from '#/lib/teams-opts';
 
 export const Route = createFileRoute('/_protected/_layout/teams/')({
+	beforeLoad: ({ context }) =>
+		redirectUnlessAllowed(context.user.role, { team: ['read'] }),
 	loader: async ({ context }) => {
 		const teams = (await context.queryClient.query(teamsQueryOptions)) ?? [];
 

@@ -23,7 +23,7 @@ import {
 	TooltipTrigger,
 } from '@morgan-wrestling/ui/components/ui/tooltip.js';
 import { formatForDisplay, useHotkey } from '@tanstack/react-hotkeys';
-import { Link, linkOptions } from '@tanstack/react-router';
+import { Link, linkOptions, useRouteContext } from '@tanstack/react-router';
 import {
 	BlocksIcon,
 	CalendarDaysIcon,
@@ -36,8 +36,12 @@ import { UserMenu } from './user-menu';
 
 // Declared outside `linkOptions`, which infers its argument as `const` and
 // would otherwise make the action arrays readonly — `checkRolePermission`
-// wants mutable ones.
+// wants mutable ones. Each is the read permission the section's own server fns
+// require, so a link only shows when the page behind it can load.
 const MANAGE_USERS: PermissionRequest = { user: ['list'] };
+const READ_SETTINGS: PermissionRequest = { setting: ['read'] };
+const READ_TEAMS: PermissionRequest = { team: ['read'] };
+const READ_CALENDARS: PermissionRequest = { calendar: ['read'] };
 
 const MANAGE_MEDIA: PermissionRequest = { media: ['list'] };
 
@@ -53,18 +57,21 @@ const sidebarItems = linkOptions([
 		icon: <HomeIcon />,
 		to: '/home-page',
 		activeProps: { 'data-active': true },
+		permissions: READ_SETTINGS,
 	},
 	{
 		label: 'Teams',
 		icon: <BlocksIcon />,
 		to: '/teams',
 		activeProps: { 'data-active': true },
+		permissions: READ_TEAMS,
 	},
 	{
 		label: 'Calendars',
 		icon: <CalendarDaysIcon />,
 		to: '/calendars',
 		activeProps: { 'data-active': true },
+		permissions: READ_CALENDARS,
 	},
 	{
 		label: 'Images',
@@ -95,7 +102,10 @@ const AppSidebarTrigger = () => {
 
 export function AppSidebar() {
 	const { toggleSidebar } = useSidebar();
-	const { data: session } = authClient.useSession();
+	// From the route context, not `authClient.useSession()`: `_protected` already
+	// loaded the user on the server, so the correct links render on first paint
+	// instead of popping in after a client-side session fetch.
+	const { user } = useRouteContext({ from: '/_protected' });
 	useHotkey('Control+B', () => toggleSidebar(), {
 		conflictBehavior: 'replace',
 	});
@@ -103,7 +113,7 @@ export function AppSidebar() {
 	// Cosmetic only — `checkRolePermission` resolves locally against the shared
 	// access control, so it costs no round trip, but the route's `beforeLoad`
 	// and the server fns are what actually enforce this.
-	const role = toRole(session?.user.role);
+	const role = toRole(user.role);
 	const visibleItems = sidebarItems.filter(
 		(item) =>
 			!('permissions' in item) ||
@@ -120,7 +130,7 @@ export function AppSidebar() {
 			</SidebarHeader>
 			<SidebarContent>
 				<SidebarGroup>
-					<SidebarGroupLabel>Something that makes sense</SidebarGroupLabel>
+					<SidebarGroupLabel>Manage</SidebarGroupLabel>
 					<SidebarMenu>
 						{visibleItems.map(({ to, label, icon, activeProps }) => (
 							<SidebarMenuButton

@@ -10,8 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ProtectedRouteImport } from './routes/_protected'
+import { Route as ChangePasswordRouteImport } from './routes/change-password'
 import { Route as LogInRouteImport } from './routes/log-in'
-import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as ProtectedLayoutRouteImport } from './routes/_protected/_layout'
 import { Route as MediaKeyRouteImport } from './routes/media/$key'
 import { Route as ProtectedLayoutIndexRouteImport } from './routes/_protected/_layout/index'
@@ -30,14 +30,14 @@ const ProtectedRoute = ProtectedRouteImport.update({
   id: '/_protected',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChangePasswordRoute = ChangePasswordRouteImport.update({
+  id: '/change-password',
+  path: '/change-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LogInRoute = LogInRouteImport.update({
   id: '/log-in',
   path: '/log-in',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SignUpRoute = SignUpRouteImport.update({
-  id: '/sign-up',
-  path: '/sign-up',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProtectedLayoutRoute = ProtectedLayoutRouteImport.update({
@@ -113,8 +113,8 @@ const ProtectedLayoutTeamsTeamIdPagesPageIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof ProtectedLayoutIndexRoute
+  '/change-password': typeof ChangePasswordRoute
   '/log-in': typeof LogInRoute
-  '/sign-up': typeof SignUpRoute
   '/media/$key': typeof MediaKeyRoute
   '/home-page': typeof ProtectedLayoutHomePageRoute
   '/images': typeof ProtectedLayoutImagesRoute
@@ -129,8 +129,8 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof ProtectedLayoutIndexRoute
+  '/change-password': typeof ChangePasswordRoute
   '/log-in': typeof LogInRoute
-  '/sign-up': typeof SignUpRoute
   '/media/$key': typeof MediaKeyRoute
   '/home-page': typeof ProtectedLayoutHomePageRoute
   '/images': typeof ProtectedLayoutImagesRoute
@@ -145,8 +145,8 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_protected': typeof ProtectedRouteWithChildren
+  '/change-password': typeof ChangePasswordRoute
   '/log-in': typeof LogInRoute
-  '/sign-up': typeof SignUpRoute
   '/_protected/_layout': typeof ProtectedLayoutRouteWithChildren
   '/media/$key': typeof MediaKeyRoute
   '/_protected/_layout/home-page': typeof ProtectedLayoutHomePageRoute
@@ -165,8 +165,8 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/change-password'
     | '/log-in'
-    | '/sign-up'
     | '/media/$key'
     | '/home-page'
     | '/images'
@@ -181,8 +181,8 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/change-password'
     | '/log-in'
-    | '/sign-up'
     | '/media/$key'
     | '/home-page'
     | '/images'
@@ -196,8 +196,8 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_protected'
+    | '/change-password'
     | '/log-in'
-    | '/sign-up'
     | '/_protected/_layout'
     | '/media/$key'
     | '/_protected/_layout/home-page'
@@ -215,8 +215,8 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   ProtectedRoute: typeof ProtectedRouteWithChildren
+  ChangePasswordRoute: typeof ChangePasswordRoute
   LogInRoute: typeof LogInRoute
-  SignUpRoute: typeof SignUpRoute
   MediaKeyRoute: typeof MediaKeyRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
@@ -230,18 +230,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/change-password': {
+      id: '/change-password'
+      path: '/change-password'
+      fullPath: '/change-password'
+      preLoaderRoute: typeof ChangePasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/log-in': {
       id: '/log-in'
       path: '/log-in'
       fullPath: '/log-in'
       preLoaderRoute: typeof LogInRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sign-up': {
-      id: '/sign-up'
-      path: '/sign-up'
-      fullPath: '/sign-up'
-      preLoaderRoute: typeof SignUpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_protected/_layout': {
@@ -396,8 +396,8 @@ const ProtectedRouteWithChildren = ProtectedRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   ProtectedRoute: ProtectedRouteWithChildren,
+  ChangePasswordRoute: ChangePasswordRoute,
   LogInRoute: LogInRoute,
-  SignUpRoute: SignUpRoute,
   MediaKeyRoute: MediaKeyRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }

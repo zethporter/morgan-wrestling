@@ -21,7 +21,13 @@ type FormInputProps = {
 	'id' | 'name' | 'onBlur' | 'onChange' | 'className'
 >;
 
-export const FormInput = (props: FormInputProps) => {
+export const FormInput = ({
+	label,
+	prefix,
+	suffix,
+	inputClassName,
+	...props
+}: FormInputProps) => {
 	const field = useFieldContext<string>();
 	const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
 
@@ -31,14 +37,11 @@ export const FormInput = (props: FormInputProps) => {
 			data-invalid={isInvalid}
 			data-disabled={props.disabled}
 		>
-			<FieldLabel
-				htmlFor={field.name}
-				className={cn(!props.label && 'sr-only')}
-			>
-				{props.label ?? field.name}
+			<FieldLabel htmlFor={field.name} className={cn(!label && 'sr-only')}>
+				{label ?? field.name}
 			</FieldLabel>
 			<InputGroup>
-				<InputGroupAddon align='inline-start'>{props.prefix}</InputGroupAddon>
+				<InputGroupAddon align='inline-start'>{prefix}</InputGroupAddon>
 				<InputGroupInput
 					id={field.name}
 					name={field.name}
@@ -47,10 +50,10 @@ export const FormInput = (props: FormInputProps) => {
 					value={field.state.value}
 					disabled={props.disabled}
 					aria-invalid={isInvalid}
-					className={cn(props.inputClassName)}
+					className={cn(inputClassName)}
 					{...props}
 				/>
-				<InputGroupAddon align='inline-end'>{props.suffix}</InputGroupAddon>
+				<InputGroupAddon align='inline-end'>{suffix}</InputGroupAddon>
 			</InputGroup>
 			{isInvalid && <FieldError errors={field.state.meta.errors} />}
 		</Field>
