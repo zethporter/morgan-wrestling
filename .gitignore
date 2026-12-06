@@ -14,3 +14,7 @@ dist-ssr
 __unconfig*
 todos.json
 *.db
+
+# Local development databases and wrangler dev vars (never commit)
+.local/
+.dev.vars
