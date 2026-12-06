@@ -6,6 +6,19 @@ to Cloudflare Workers. Until these are done, the workflow will run and fail.
 > Do not put real secret values in this file. It is committed to the repo.
 > Values live in GitHub Actions secrets and Cloudflare Worker secrets only.
 
+## Local development is separate
+
+The values in `apps/*/.dev.vars` (and the `http://127.0.0.1` Turso URLs, token
+`local`, and dummy Google credentials in the `*.example` files) are for local
+development only. Never push them to the Worker. See "Local development" in the
+root `README.md`.
+
+**Auth schema migrations are not applied by deploys.** When the auth schema
+changes (e.g. the `must_change_password` column and `rate_limit` table), run
+`db:migrate` against the production auth database **before** merging to
+`master`, because the deploy workflow ships the new code immediately and it
+expects the new columns.
+
 ## How env vars are split
 
 The build and the runtime need different things, and getting this backwards is

@@ -50,6 +50,13 @@ export const requirePermission = createServerOnlyFn(
 			throw new AuthError('User Not Authenticated', 401);
 		}
 
+		// A session issued with an admin-set temporary password is only good for
+		// changing that password. The /change-password redirect is UX; this is
+		// the enforcement, so server fns can't be called around it.
+		if (session.user.mustChangePassword) {
+			throw new AuthError('Password change required', 403);
+		}
+
 		const { success } = await auth.api.userHasPermission({
 			// Deliberately no `headers`: better-auth prefers the session user when
 			// headers are present, but resolves the role from the user record when

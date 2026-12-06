@@ -16,7 +16,23 @@ import {
 	DropdownMenuTrigger,
 } from '@morgan-wrestling/ui/components/ui/dropdown-menu';
 import { useRouter } from '@tanstack/react-router';
-import { LogOutIcon, MonitorIcon, MoonStarIcon, SunIcon } from 'lucide-react';
+import {
+	KeyRoundIcon,
+	LogOutIcon,
+	MonitorIcon,
+	MoonStarIcon,
+	SunIcon,
+} from 'lucide-react';
+
+/** "Ada Admin" -> "AA"; falls back to the email's first letter, then "?". */
+function initials(name?: string | null, email?: string | null) {
+	const words = (name ?? '').trim().split(/\s+/).filter(Boolean);
+	if (words.length > 1) {
+		return `${words[0][0]}${words[words.length - 1][0]}`.toUpperCase();
+	}
+	if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+	return (email?.[0] ?? '?').toUpperCase();
+}
 
 export const UserMenu = () => {
 	const router = useRouter();
@@ -28,7 +44,9 @@ export const UserMenu = () => {
 			<DropdownMenuTrigger>
 				<Avatar>
 					<AvatarImage src={data?.user.image ?? ''} />
-					<AvatarFallback>ZP</AvatarFallback>
+					<AvatarFallback>
+						{initials(data?.user.name, data?.user.email)}
+					</AvatarFallback>
 				</Avatar>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent>
@@ -61,6 +79,11 @@ export const UserMenu = () => {
 					</DropdownMenuSub>
 				</DropdownMenuGroup>
 				<DropdownMenuGroup>
+					<DropdownMenuItem
+						onClick={() => router.navigate({ to: '/change-password' })}
+					>
+						<KeyRoundIcon /> Change password
+					</DropdownMenuItem>
 					<DropdownMenuItem
 						onClick={async () => {
 							await authClient.signOut({

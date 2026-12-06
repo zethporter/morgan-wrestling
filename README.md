@@ -1,3 +1,69 @@
+# Local development
+
+Run the admin app against throwaway local databases, never the remote Turso ones.
+
+## Prerequisites
+
+- [Bun](https://bun.sh)
+- A container runtime for the local libsql servers: **rootless `podman`**,
+  a usable `docker`, or a `sqld` binary on your PATH (tried in that order).
+  The `turso` CLI alone is not enough: `turso dev` shells out to `sqld`.
+
+## First-time setup
+
+```bash
+bun install
+bun run dev:setup        # start both DBs, migrate both, seed both
+cp apps/admin/.dev.vars.example apps/admin/.dev.vars
+bun --filter @morgan-wrestling/admin dev     # http://localhost:3000
+```
+
+Sign in at `http://localhost:3000` (use `localhost`, not `127.0.0.1`, so cookies
+stay on one origin) with `admin@example.com` / `devpassword123`. Google sign-in
+is unavailable locally. The other seeded users (all the same password) are
+`manager@`, `coach@`, `contributor@`, `user@`, `guest@`, `banned@` and
+`mustchange@example.com`.
+
+Run the dev server with plain `bun run dev`, **not** `bun --bun run dev`: under
+Bun's runtime the Cloudflare plugin can't reach workerd and the server fails to
+start with `ECONNREFUSED`.
+
+`apps/website` and `apps/calendar` have their own `.dev.vars.example`; copy it
+the same way if you run them.
+
+## Why `.dev.vars`
+
+Wrangler and the Cloudflare Vite plugin read `.dev.vars` **instead of** `.env`
+when it exists. Your `.env` / `.env.local` may hold production credentials, so
+`.dev.vars` is what keeps the dev server pointed at `127.0.0.1`. Check the
+server's first query hits the local DB after you create it, and restart the dev
+server after editing it.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `bun run dev:setup` | `db:local:up`, then `db:migrate:local`, then `db:seed:local` |
+| `bun run db:local:up` / `down` / `status` | Start, stop, or check the two servers (auth `:8081`, app `:8080`) |
+| `bun run db:local:reset` | Stop, delete `.local/`, start fresh (then run `db:migrate:local` and `db:seed:local`) |
+| `bun run db:migrate:local [auth\|app]` | Apply drizzle migrations to the local DBs |
+| `bun run db:seed:local [auth\|app]` | Idempotent seed; reruns never duplicate or overwrite |
+
+Data lives in `.local/` (gitignored). If you delete it by hand under rootless
+podman, use `podman unshare rm -rf .local`; the container writes files as a
+mapped sub-uid that plain `rm` can't remove.
+
+## Safety guarantees
+
+- The migrate and seed runners build the child process environment themselves
+  (local URL + dummy token only) and assert the target is `http://127.0.0.1` or
+  `http://localhost`. Production `TURSO_*` values in your shell or `.env` files
+  are never passed through, and a non-loopback URL aborts the run.
+- `db:local:reset` only ever deletes `.local/`.
+- To change the **auth schema**, edit `packages/auth/src/config.ts`, then
+  `bun run --cwd packages/auth auth:generate` and `db:generate`, and test with
+  `bun run db:migrate:local`. Applying to production is a separate, manual step.
+
 Welcome to your new TanStack Start app! 
 
 # Getting Started
