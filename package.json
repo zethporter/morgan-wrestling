@@ -14,7 +14,8 @@
     "db:local:up": "bun scripts/dev-db.ts up",
     "db:local:down": "bun scripts/dev-db.ts down",
     "db:local:status": "bun scripts/dev-db.ts status",
-    "db:local:reset": "bun scripts/dev-db.ts reset"
+    "db:local:reset": "bun scripts/dev-db.ts reset",
+    "db:migrate:local": "bun scripts/migrate-local.ts"
   },
   "workspaces": ["apps/*", "packages/*"]
 }
