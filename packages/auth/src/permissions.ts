@@ -16,6 +16,7 @@ export const statement = {
 	quickLink: ['create', 'read', 'update', 'delete'],
 	teamQuickLink: ['create', 'read', 'update', 'delete'],
 	setting: ['create', 'read', 'update', 'delete'],
+	media: ['list', 'create', 'update', 'delete'],
 } as const;
 
 export const ac = createAccessControl(statement);
@@ -31,6 +32,7 @@ export const admin = ac.newRole({
 	quickLink: ['create', 'read', 'update', 'delete'],
 	teamQuickLink: ['create', 'read', 'update', 'delete'],
 	setting: ['create', 'read', 'update', 'delete'],
+	media: ['list', 'create', 'update', 'delete'],
 });
 
 /**
@@ -46,6 +48,7 @@ export const manager = ac.newRole({
 	quickLink: ['create', 'read', 'update', 'delete'],
 	teamQuickLink: ['create', 'read', 'update', 'delete'],
 	setting: ['create', 'read', 'update', 'delete'],
+	media: ['list', 'create', 'update', 'delete'],
 });
 
 /**
@@ -62,6 +65,7 @@ export const coach = ac.newRole({
 	quickLink: ['read'],
 	teamQuickLink: ['create', 'read', 'update'],
 	setting: ['read', 'update'],
+	media: ['list', 'create', 'update', 'delete'],
 });
 
 /**

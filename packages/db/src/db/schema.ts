@@ -173,3 +173,26 @@ export const teamQuickLinks = sqliteTable('team_quick_links', {
 });
 export const teamQuickLinkInsertSchema = createInsertSchema(teamQuickLinks);
 export const teamQuickLinkUpdateSchema = createUpdateSchema(teamQuickLinks);
+
+export const media = sqliteTable('media', {
+	id: text({ mode: 'text' }).primaryKey(),
+	/** R2 object key: `<sha256 hex>.<ext>`. Content-addressed, so uploads dedupe. */
+	key: text().notNull().unique(),
+	filename: text().notNull(),
+	contentType: text('content_type').notNull(),
+	size: integer({ mode: 'number' }).notNull(),
+	width: integer({ mode: 'number' }).notNull(),
+	height: integer({ mode: 'number' }).notNull(),
+	alt: text().notNull().default(''),
+	createdAt: integer('created_at', { mode: 'timestamp' }).default(
+		sql`(unixepoch())`,
+	),
+	createdBy: text('created_by').notNull(),
+	updatedAt: integer('updated_at', { mode: 'timestamp' }).default(
+		sql`(unixepoch())`,
+	),
+	updatedBy: text('updated_by').notNull(),
+});
+export const mediaInsertSchema = createInsertSchema(media);
+export const mediaSelectSchema = createSelectSchema(media);
+export const mediaUpdateSchema = createUpdateSchema(media);
