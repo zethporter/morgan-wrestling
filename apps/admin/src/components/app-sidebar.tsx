@@ -110,7 +110,7 @@ export function AppSidebar() {
 			</SidebarHeader>
 			<SidebarContent>
 				<SidebarGroup>
-					<SidebarGroupLabel>Something that makes sense</SidebarGroupLabel>
+					<SidebarGroupLabel>Manage</SidebarGroupLabel>
 					<SidebarMenu>
 						{visibleItems.map(({ to, label, icon, activeProps }) => (
 							<SidebarMenuButton

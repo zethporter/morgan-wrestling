@@ -23,16 +23,7 @@ import {
 	MoonStarIcon,
 	SunIcon,
 } from 'lucide-react';
-
-/** "Ada Admin" -> "AA"; falls back to the email's first letter, then "?". */
-function initials(name?: string | null, email?: string | null) {
-	const words = (name ?? '').trim().split(/\s+/).filter(Boolean);
-	if (words.length > 1) {
-		return `${words[0][0]}${words[words.length - 1][0]}`.toUpperCase();
-	}
-	if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
-	return (email?.[0] ?? '?').toUpperCase();
-}
+import { initials } from '#/lib/initials';
 
 export const UserMenu = () => {
 	const router = useRouter();

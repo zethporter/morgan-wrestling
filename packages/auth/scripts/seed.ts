@@ -25,7 +25,7 @@ const USERS = [
 	{ email: 'coach@example.com', name: 'Casey Coach', role: 'coach' },
 	{ email: 'contributor@example.com', name: 'Cory Contributor', role: 'contributor' },
 	{ email: 'user@example.com', name: 'Uma User', role: 'user' },
-	{ email: 'guest@example.com', name: 'Gus Guest (pending)', role: 'guest' },
+	{ email: 'guest@example.com', name: 'Gus Guest', role: 'guest' },
 	{
 		email: 'banned@example.com',
 		name: 'Bo Banned',

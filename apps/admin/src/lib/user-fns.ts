@@ -109,6 +109,8 @@ export const usersPageSchema = z.object({
 	page: z.number().int().min(1).default(1),
 	pageSize: z.number().int().min(1).max(50).default(10),
 	search: z.string().trim().max(100).optional(),
+	/** Which column `search` matches. */
+	searchBy: z.enum(['email', 'name']).default('email'),
 	role: roleSchema.optional(),
 	status: z.enum(['active', 'banned']).optional(),
 	sortBy: z.enum(['name', 'email', 'createdAt', 'role']).default('createdAt'),
@@ -154,7 +156,7 @@ export const getUsersPage = createServerFn({ method: 'GET' })
 						...(data.search
 							? {
 									searchValue: data.search,
-									searchField: 'email' as const,
+									searchField: data.searchBy,
 									searchOperator: 'contains' as const,
 								}
 							: {}),
