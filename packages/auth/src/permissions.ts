@@ -122,12 +122,15 @@ export type PermissionRequest = {
 	[R in Resource]?: (typeof statement)[R][number][];
 };
 
-const ROLE_NAME_SET = new Set<string>(ROLE_NAMES);
-
 /**
  * Narrows the free-text `user.role` column to a known role, falling back to
  * `user` (the plugin's `defaultRole`) for null or unrecognized values.
+ *
+ * The column may hold several comma-joined roles (`admin,coach`); the UI is
+ * single-role, so the most privileged recognized one wins.
  */
 export function toRole(value: string | null | undefined): Role {
-	return value && ROLE_NAME_SET.has(value) ? (value as Role) : 'user';
+	if (!value) return 'user';
+	const held = new Set(value.split(',').map((r) => r.trim()));
+	return ROLE_NAMES.find((r) => held.has(r)) ?? 'user';
 }

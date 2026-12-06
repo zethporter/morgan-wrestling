@@ -13,8 +13,9 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
 import { UsersRoundIcon } from 'lucide-react';
-import { checkPermission, removeAdminRole, setAdminRole } from '#/lib/auth-fns';
+import { checkPermission } from '#/lib/auth-fns';
 import { userPageQueryOptions } from '#/lib/auth-opts';
+import { setUserRoleFn } from '#/lib/user-fns';
 
 export const Route = createFileRoute('/_protected/_layout/users')({
 	beforeLoad: async () => {
@@ -29,7 +30,7 @@ export const Route = createFileRoute('/_protected/_layout/users')({
 		}
 	},
 	loader: async ({ context }) => {
-		await context.queryClient.ensureQueryData(userPageQueryOptions);
+		await context.queryClient.ensureQueryData(userPageQueryOptions());
 	},
 	component: RouteComponent,
 });
@@ -49,18 +50,17 @@ const RolesBadges = ({ roles }: { roles: string }) => {
 
 function RouteComponent() {
 	const { queryClient } = Route.useRouteContext();
-	const { data } = useSuspenseQuery(userPageQueryOptions);
-	const setAdmin = useServerFn(setAdminRole);
-	const revokeAdmin = useServerFn(removeAdminRole);
+	const { data } = useSuspenseQuery(userPageQueryOptions());
+	const setRole = useServerFn(setUserRoleFn);
 
-	const toggleAdmin = async (userId: string, isAdmin: boolean) => {
-		const loadingDesc = isAdmin
+	const toggleAdmin = async (userId: string, makeAdmin: boolean) => {
+		const loadingDesc = makeAdmin
 			? 'Granting admin status...'
 			: 'Revoking admin status...';
-		const successDesc = isAdmin
+		const successDesc = makeAdmin
 			? 'Admin status granted'
 			: 'Admin status revoked';
-		const failedDesc = isAdmin
+		const failedDesc = makeAdmin
 			? 'Failed to grant admin status'
 			: 'Failed to revoke admin status';
 		const toastId = toast.add({
@@ -69,11 +69,9 @@ function RouteComponent() {
 			id: userId,
 		});
 		try {
-			if (isAdmin) {
-				await setAdmin({ data: { id: userId } });
-			} else {
-				await revokeAdmin({ data: { id: userId } });
-			}
+			await setRole({
+				data: { id: userId, role: makeAdmin ? 'admin' : 'user' },
+			});
 			toast.add({
 				type: 'success',
 				description: successDesc,
@@ -122,7 +120,7 @@ function RouteComponent() {
 									<TableCell>
 										<Button
 											variant={isAdmin ? 'destructive' : 'default'}
-											onClick={() => toggleAdmin(user.id, isAdmin)}
+											onClick={() => toggleAdmin(user.id, !isAdmin)}
 											size='xs'
 										>
 											{isAdmin ? 'Remove Admin' : 'Make Admin'}

@@ -1,15 +1,10 @@
-import {
-	AuthError,
-	type BetterAuthUser,
-	getAuth,
-} from '@morgan-wrestling/auth/lib/auth';
+import { AuthError, getAuth } from '@morgan-wrestling/auth/lib/auth';
 import type { PermissionRequest } from '@morgan-wrestling/auth/permissions';
 import { createServerFn, createServerOnlyFn } from '@tanstack/react-start';
 import {
 	getRequestHeaders,
 	setResponseStatus,
 } from '@tanstack/react-start/server';
-import { z } from 'zod';
 
 export const getSession = createServerFn({ method: 'GET' }).handler(
 	async () => {
@@ -110,69 +105,6 @@ export const getSessionInfo = createServerFn({ method: 'GET' }).handler(
 	},
 );
 
-const adminToggleSchema = z.object({ id: z.string() });
-export const setAdminRole = createServerFn({ method: 'POST' })
-	.validator(adminToggleSchema)
-	.handler(async ({ data }) => {
-		const headers = getRequestHeaders();
-		const auth = getAuth();
-
-		const result = await auth.api.setRole({
-			body: {
-				userId: data.id,
-				role: ['admin'],
-			},
-			headers,
-		});
-		return result;
-	});
-export const removeAdminRole = createServerFn({ method: 'POST' })
-	.validator(adminToggleSchema)
-	.handler(async ({ data }) => {
-		const headers = getRequestHeaders();
-		const auth = getAuth();
-
-		const result = await auth.api.setRole({
-			body: {
-				userId: data.id,
-				role: ['guest'],
-			},
-			headers,
-		});
-		return result;
-	});
-
-interface UsersPageData {
-	users: Array<BetterAuthUser>;
-	totalPages: number;
-	currentPage: number;
-}
-const usersPage = z.object({
-	page: z.number().min(1).default(1),
-	pageSize: z.number().min(1).max(50).default(10),
-});
-export const getUsersPage = createServerFn({ method: 'GET' })
-	.validator(usersPage)
-	.handler(async ({ data }): Promise<UsersPageData> => {
-		const headers = getRequestHeaders();
-		const auth = getAuth();
-
-		const pageSize = 10;
-		const currentPage = data.page;
-
-		const users = await auth.api.listUsers({
-			query: {
-				limit: pageSize,
-				offset: (currentPage - 1) * pageSize,
-			},
-			headers,
-		});
-
-		const totalUsers = users.total;
-		const totalPages = Math.ceil(totalUsers / pageSize);
-		return { ...users, currentPage, totalPages };
-	});
-
 /**
  * Turns a caught error into a response with the right status. `AuthError`
  * keeps its code; anything else is reported as an opaque 500.
@@ -181,6 +113,20 @@ export const throwAsResponse = createServerOnlyFn((e: unknown): never => {
 	console.error({ e });
 
 	if (e instanceof AuthError) {
+		setResponseStatus(e.statusCode);
+		throw new Error(e.message);
+	}
+
+	// better-auth's APIError (duck-typed to keep it out of the client bundle):
+	// 4xx messages are meant for callers ("User already exists", "Invalid
+	// password"), so pass them through. 5xx stays opaque.
+	if (
+		e instanceof Error &&
+		'statusCode' in e &&
+		typeof e.statusCode === 'number' &&
+		e.statusCode >= 400 &&
+		e.statusCode < 500
+	) {
 		setResponseStatus(e.statusCode);
 		throw new Error(e.message);
 	}
