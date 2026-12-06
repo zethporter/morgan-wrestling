@@ -40,7 +40,7 @@ export const BulletListToggle = ({
 			disabled={!editorState.canToggleBulletList}
 			onClick={() => editor.chain().focus().toggleBulletList().run()}
 			variant='outline'
-			aria-label='toggle-underline'
+			aria-label='toggle-bullet-list'
 		>
 			<ListIcon />
 		</Toggle>

@@ -38,7 +38,7 @@ export const StrikeToggle = ({ size }: VariantProps<typeof italicVariants>) => {
 			disabled={!editorState.canToggleStrike}
 			onClick={() => editor.chain().focus().toggleStrike().run()}
 			variant='outline'
-			aria-label='toggle-italic'
+			aria-label='toggle-strike'
 		>
 			<StrikethroughIcon />
 		</Toggle>

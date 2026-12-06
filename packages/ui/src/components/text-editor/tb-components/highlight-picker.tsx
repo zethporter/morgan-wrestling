@@ -1,4 +1,3 @@
-import { useCurrentEditor, useEditorState } from '@tiptap/react';
 import { Button } from '@morgan-wrestling/ui/components/ui/button';
 import { ButtonGroup } from '@morgan-wrestling/ui/components/ui/button-group';
 import {
@@ -10,6 +9,7 @@ import {
 import { Skeleton } from '@morgan-wrestling/ui/components/ui/skeleton';
 import { Toggle } from '@morgan-wrestling/ui/components/ui/toggle';
 import { cn } from '@morgan-wrestling/ui/lib/utils';
+import { useCurrentEditor, useEditorState } from '@tiptap/react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { ChevronDownIcon, HighlighterIcon } from 'lucide-react';
 import { highlightClasses } from '../extensions/highlight';
@@ -65,7 +65,7 @@ export const HighlightPicker = ({
 					}
 				/>
 				<PopoverContent>
-					<PopoverTitle className='sr-only'>Highlight PIcker</PopoverTitle>
+					<PopoverTitle className='sr-only'>Highlight Picker</PopoverTitle>
 					<div className='grid grid-cols-3 gap-2'>
 						{Object.entries(highlightClasses).map(([color, className]) => (
 							<Toggle
@@ -84,7 +84,7 @@ export const HighlightPicker = ({
 							variant='outline'
 							className='col-span-3'
 							disabled={!editorState.highlightColor}
-							onClick={() => editor.chain().toggleHighlight().run()}
+							onClick={() => editor.chain().focus().unsetHighlight().run()}
 						>
 							remove
 						</Button>

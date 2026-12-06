@@ -24,8 +24,8 @@ import { Skeleton } from '../../ui/skeleton';
 const headingVariants = cva('', {
 	variants: {
 		size: {
-			default: 'w-44 h-9',
-			sm: 'w-44 h-8',
+			default: 'w-36 h-9 max-w-full',
+			sm: 'w-36 h-8 max-w-full',
 		},
 	},
 	defaultVariants: {
@@ -136,7 +136,7 @@ export const HeadingSelect = ({
 				}
 			}}
 		>
-			<SelectTrigger size={size ?? 'default'} className='w-44'>
+			<SelectTrigger size={size ?? 'default'} className='w-36 max-w-full'>
 				<SelectValue placeholder='Heading' />
 			</SelectTrigger>
 			<SelectContent>
