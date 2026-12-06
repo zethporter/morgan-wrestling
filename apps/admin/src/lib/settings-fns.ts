@@ -23,10 +23,13 @@ export const updateSettings = createServerFn({ method: 'POST' })
 	.validator(updateSettingsSchema)
 	.handler(async ({ data }) => {
 		await requirePermission({ setting: ['update'] });
+		// An upsert, not an UPDATE: `settings` holds one row that nothing
+		// creates, so on a fresh database an UPDATE matches zero rows, saves
+		// nothing, and still reports success — the page then reloads blank.
 		return await getDb()
-			.update(settings)
-			.set(data.values)
-			.where(eq(settings.id, SITE_SETTINGS_ID))
+			.insert(settings)
+			.values({ id: SITE_SETTINGS_ID, ...data.values })
+			.onConflictDoUpdate({ target: settings.id, set: data.values })
 			.returning({
 				id: settings.id,
 				homeContent: settings.homeContent,

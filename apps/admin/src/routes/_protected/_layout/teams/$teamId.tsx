@@ -133,10 +133,8 @@ function RouteComponent() {
 				<div className='flex justify-end gap-2'>
 					<NewTeamDialog />
 					<DropdownMenu>
-						<DropdownMenuTrigger>
-							<Button variant='ghost'>
-								<EllipsisVerticalIcon />
-							</Button>
+						<DropdownMenuTrigger render={<Button variant='ghost' />}>
+							<EllipsisVerticalIcon />
 						</DropdownMenuTrigger>
 						<DropdownMenuContent className='w-fit'>
 							<DropdownMenuItem>
