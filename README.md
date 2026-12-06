@@ -15,8 +15,13 @@ Run the admin app against throwaway local databases, never the remote Turso ones
 bun install
 bun run dev:setup        # start both DBs, migrate both, seed both
 cp apps/admin/.dev.vars.example apps/admin/.dev.vars
-bun --filter @morgan-wrestling/admin dev     # http://localhost:3000
+bun run dev:admin        # http://localhost:3000
 ```
+
+`dev:admin` starts the local databases if they aren't running, then the admin
+app. Day to day it is the only command you need: the containers don't survive a
+reboot, but the data in `.local/` does, so it just brings them back. Run
+`dev:setup` again only after a `db:local:reset`.
 
 Sign in at `http://localhost:3000` (use `localhost`, not `127.0.0.1`, so cookies
 stay on one origin) with `admin@example.com` / `devpassword123`. Google sign-in

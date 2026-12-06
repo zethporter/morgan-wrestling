@@ -14,10 +14,13 @@ import {
 	QuickLinksDialog,
 } from '#/components/quick-links-dialog';
 import { calendarsQueryOptions } from '#/lib/calendar-opts';
+import { redirectUnlessAllowed } from '#/lib/route-guards';
 import { SITE_SETTINGS_ID, updateSettings } from '#/lib/settings-fns';
 import { settingsQueryOptions } from '#/lib/settings-opts';
 
 export const Route = createFileRoute('/_protected/_layout/home-page')({
+	beforeLoad: ({ context }) =>
+		redirectUnlessAllowed(context.user.role, { setting: ['read'] }),
 	component: RouteComponent,
 });
 

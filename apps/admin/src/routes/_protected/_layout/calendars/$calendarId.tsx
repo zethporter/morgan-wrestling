@@ -32,6 +32,7 @@ import {
 	LAST_CALENDAR_KEY,
 	NO_CALENDARS,
 } from '#/lib/calendar-opts';
+import { redirectUnlessAllowed } from '#/lib/route-guards';
 
 const calendarSearchParams = z.object({
 	dateRange: z.object({
@@ -44,6 +45,8 @@ const calendarSearchParams = z.object({
 export const Route = createFileRoute(
 	'/_protected/_layout/calendars/$calendarId',
 )({
+	beforeLoad: ({ context }) =>
+		redirectUnlessAllowed(context.user.role, { calendar: ['read'] }),
 	component: RouteComponent,
 	loader: async ({ context, params }) => {
 		if (params.calendarId !== NO_CALENDARS) {
