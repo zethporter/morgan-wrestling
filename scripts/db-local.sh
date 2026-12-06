@@ -18,6 +18,11 @@ AUTH_URL=http://127.0.0.1:8081
 
 if command -v podman >/dev/null 2>&1; then
 	compose=(podman compose)
+	# `podman compose` hands off to the docker-compose plugin, which talks to
+	# Podman's API socket. It is socket-activated and off by default.
+	if [ ! -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/podman/podman.sock" ]; then
+		systemctl --user start podman.socket
+	fi
 elif command -v docker >/dev/null 2>&1; then
 	compose=(docker compose)
 else
