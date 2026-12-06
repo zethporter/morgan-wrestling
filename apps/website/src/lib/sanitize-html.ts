@@ -1,3 +1,4 @@
+import { sanitizeImageStyle } from '@morgan-wrestling/ui/components/text-editor/image-style';
 import { ELEMENT_NODE, type Node, parse, TEXT_NODE } from 'ultrahtml';
 
 /**
@@ -68,7 +69,18 @@ const ALLOWED_ELEMENTS: Record<string, readonly string[]> = {
 	sub: [],
 	sup: [],
 	a: ['href', 'target', 'rel', 'title'],
-	img: ['src', 'alt', 'title', 'width', 'height'],
+	img: [
+		'src',
+		'alt',
+		'title',
+		'width',
+		'height',
+		'style',
+		'loading',
+		'data-media-key',
+	],
+	figure: [],
+	figcaption: [],
 	// Tables. The extension exists in packages/ui but is not registered in the
 	// editor today, so this is here so that enabling it does not silently blank
 	// out already-authored pages.
@@ -98,7 +110,6 @@ const DROPPED_SUBTREES: ReadonlySet<string> = new Set([
 	'frame',
 	'frameset',
 	'head',
-	'iframe',
 	'input',
 	'link',
 	'math',
@@ -229,6 +240,52 @@ const sanitizeStyle = (raw: string): string | null => {
 	return kept.length > 0 ? kept.join('; ') : null;
 };
 
+/**
+ * Image `src` is narrower than the generic URL check: uploaded media or an
+ * absolute http(s) URL. Protocol-relative (`//host`), `data:`, `mailto:` and
+ * backslash tricks are all refused.
+ */
+const safeImageSrc = (raw: string): string | null => {
+	const url = safeUrl(raw);
+	if (url === null) return null;
+	const trimmed = url.trim();
+	if (/^\/media\/[^\s\\]+$/.test(trimmed)) return trimmed;
+	if (/^https?:\/\/[^\s\\]+$/i.test(trimmed)) return trimmed;
+	return null;
+};
+
+const YOUTUBE_HOSTS: ReadonlySet<string> = new Set([
+	'www.youtube.com',
+	'youtube.com',
+	'www.youtube-nocookie.com',
+	'youtube-nocookie.com',
+]);
+const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
+
+/** The video id of a YouTube embed URL, or `null` for anything else. */
+const youtubeVideoId = (raw: string): string | null => {
+	let url: URL;
+	try {
+		url = new URL(decodeEntities(raw).trim());
+	} catch {
+		return null;
+	}
+	if (url.protocol !== 'https:') return null;
+	if (url.username || url.password || url.port) return null;
+	const segments = url.pathname.split('/').filter(Boolean);
+	let id: string | undefined;
+	if (YOUTUBE_HOSTS.has(url.hostname)) {
+		if (segments.length === 2 && segments[0] === 'embed') id = segments[1];
+	} else if (url.hostname === 'youtu.be') {
+		if (segments.length === 1) id = segments[0];
+	}
+	return id && YOUTUBE_ID.test(id) ? id : null;
+};
+
+/** Rebuilt from scratch: no attribute of the authored iframe survives. */
+const youtubeEmbed = (id: string) =>
+	`<div class="youtube-embed"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="YouTube video" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`;
+
 const VOID_ELEMENTS: ReadonlySet<string> = new Set(['br', 'hr', 'img']);
 
 const sanitizeAttributes = (
@@ -239,6 +296,7 @@ const sanitizeAttributes = (
 	let rendered = '';
 	let blankTarget = false;
 	let hasRel = false;
+	let hasStyle = false;
 
 	for (const [rawKey, rawValue] of Object.entries(attributes)) {
 		const key = rawKey.toLowerCase();
@@ -247,6 +305,29 @@ const sanitizeAttributes = (
 		// ever is, it still should not make it out of here.
 		if (key.startsWith('on')) continue;
 		if (!GLOBAL_ATTRIBUTES.includes(key) && !allowed.includes(key)) continue;
+
+		if (name === 'img') {
+			if (key === 'style') {
+				hasStyle = true;
+				rendered += ` style="${escapeDecoded(sanitizeImageStyle(decodeEntities(rawValue)))}"`;
+				continue;
+			}
+			if (key === 'src') {
+				const src = safeImageSrc(rawValue);
+				if (src !== null) rendered += ` src="${escapeDecoded(src)}"`;
+				continue;
+			}
+			if (key === 'loading') {
+				if (rawValue.trim().toLowerCase() === 'lazy')
+					rendered += ' loading="lazy"';
+				continue;
+			}
+			if (
+				(key === 'width' || key === 'height') &&
+				!/^\d{1,4}$/.test(rawValue.trim())
+			)
+				continue;
+		}
 
 		if (key === 'style') {
 			const style = sanitizeStyle(rawValue);
@@ -271,6 +352,10 @@ const sanitizeAttributes = (
 	// destination. Tiptap sets `rel` itself; this covers pasted markup.
 	if (blankTarget && !hasRel) rendered += ' rel="noopener noreferrer"';
 
+	// Every image gets the responsive guard, authored style or not.
+	if (name === 'img' && !hasStyle)
+		rendered += ` style="${escapeDecoded(sanitizeImageStyle(''))}"`;
+
 	return rendered;
 };
 
@@ -288,6 +373,14 @@ const sanitizeNode = (node: Node): string => {
 
 	const name = node.name.toLowerCase();
 
+	if (name === 'iframe') {
+		const id = youtubeVideoId(
+			Object.entries(node.attributes ?? {}).find(
+				([key]) => key.toLowerCase() === 'src',
+			)?.[1] ?? '',
+		);
+		return id ? youtubeEmbed(id) : '';
+	}
 	if (DROPPED_SUBTREES.has(name)) return '';
 	// Unknown tag: keep the words, lose the wrapper.
 	if (!(name in ALLOWED_ELEMENTS)) return sanitizeChildren(node);

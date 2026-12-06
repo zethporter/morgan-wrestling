@@ -13,14 +13,62 @@
 @custom-variant coarse (@media (pointer: coarse));
 
 /* Tiptap output is authored by coaches in a wide editor and read on phones.
-   These are the two ways it escapes its container. */
+   These are the two ways it escapes its container.
+
+   `RichContent` uses `prose-sm sm:prose lg:prose-lg`, so below 640px the
+   element only has `prose-sm` and a bare `.prose` selector would not match on
+   exactly the screens these rules exist for. */
 @layer components {
-	.prose :where(table) {
+	:is(.prose, .prose-sm) :where(table) {
 		display: block;
 		overflow-x: auto;
 		max-width: 100%;
 	}
-	.prose :where(p, li, h1, h2, h3, h4, blockquote) {
+	/* Images carry their own width/float/margin inline (see the sanitizer); the
+	   prose margins are `:where` so they never beat an inline style. */
+	:is(.prose, .prose-sm) :where(img) {
+		max-width: 100%;
+		height: auto;
+	}
+	/* Contain floats so they never spill past the article. */
+	:is(.prose, .prose-sm)::after {
+		content: '';
+		display: block;
+		clear: both;
+	}
+	:is(.prose, .prose-sm) :where(hr, table, pre) {
+		clear: both;
+	}
+	@media (max-width: 639px) {
+		/* Attribute selector beats nothing inline, hence !important: the author
+		   floated it for a wide column that a phone does not have. */
+		:is(.prose, .prose-sm) :where(img) {
+			float: none !important;
+			display: block !important;
+			width: auto !important;
+			max-width: 100% !important;
+			margin-left: auto !important;
+			margin-right: auto !important;
+		}
+	}
+	.youtube-embed {
+		position: relative;
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		margin: 1.5em 0;
+		clear: both;
+		overflow: hidden;
+		border-radius: 0.5rem;
+		background: #000;
+	}
+	.youtube-embed iframe {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		border: 0;
+	}
+	:is(.prose, .prose-sm) :where(p, li, h1, h2, h3, h4, blockquote) {
 		overflow-wrap: anywhere;
 	}
 }
