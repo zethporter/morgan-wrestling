@@ -13,8 +13,10 @@ import { Route as ProtectedRouteImport } from './routes/_protected'
 import { Route as LogInRouteImport } from './routes/log-in'
 import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as ProtectedLayoutRouteImport } from './routes/_protected/_layout'
+import { Route as MediaKeyRouteImport } from './routes/media/$key'
 import { Route as ProtectedLayoutIndexRouteImport } from './routes/_protected/_layout/index'
 import { Route as ProtectedLayoutHomePageRouteImport } from './routes/_protected/_layout/home-page'
+import { Route as ProtectedLayoutImagesRouteImport } from './routes/_protected/_layout/images'
 import { Route as ProtectedLayoutUsersRouteImport } from './routes/_protected/_layout/users'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ProtectedLayoutCalendarsIndexRouteImport } from './routes/_protected/_layout/calendars/index'
@@ -42,6 +44,11 @@ const ProtectedLayoutRoute = ProtectedLayoutRouteImport.update({
   id: '/_layout',
   getParentRoute: () => ProtectedRoute,
 } as any)
+const MediaKeyRoute = MediaKeyRouteImport.update({
+  id: '/media/$key',
+  path: '/media/$key',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProtectedLayoutIndexRoute = ProtectedLayoutIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -50,6 +57,11 @@ const ProtectedLayoutIndexRoute = ProtectedLayoutIndexRouteImport.update({
 const ProtectedLayoutHomePageRoute = ProtectedLayoutHomePageRouteImport.update({
   id: '/home-page',
   path: '/home-page',
+  getParentRoute: () => ProtectedLayoutRoute,
+} as any)
+const ProtectedLayoutImagesRoute = ProtectedLayoutImagesRouteImport.update({
+  id: '/images',
+  path: '/images',
   getParentRoute: () => ProtectedLayoutRoute,
 } as any)
 const ProtectedLayoutUsersRoute = ProtectedLayoutUsersRouteImport.update({
@@ -103,7 +115,9 @@ export interface FileRoutesByFullPath {
   '/': typeof ProtectedLayoutIndexRoute
   '/log-in': typeof LogInRoute
   '/sign-up': typeof SignUpRoute
+  '/media/$key': typeof MediaKeyRoute
   '/home-page': typeof ProtectedLayoutHomePageRoute
+  '/images': typeof ProtectedLayoutImagesRoute
   '/users': typeof ProtectedLayoutUsersRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/calendars/$calendarId': typeof ProtectedLayoutCalendarsCalendarIdRoute
@@ -117,7 +131,9 @@ export interface FileRoutesByTo {
   '/': typeof ProtectedLayoutIndexRoute
   '/log-in': typeof LogInRoute
   '/sign-up': typeof SignUpRoute
+  '/media/$key': typeof MediaKeyRoute
   '/home-page': typeof ProtectedLayoutHomePageRoute
+  '/images': typeof ProtectedLayoutImagesRoute
   '/users': typeof ProtectedLayoutUsersRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/calendars/$calendarId': typeof ProtectedLayoutCalendarsCalendarIdRoute
@@ -132,7 +148,9 @@ export interface FileRoutesById {
   '/log-in': typeof LogInRoute
   '/sign-up': typeof SignUpRoute
   '/_protected/_layout': typeof ProtectedLayoutRouteWithChildren
+  '/media/$key': typeof MediaKeyRoute
   '/_protected/_layout/home-page': typeof ProtectedLayoutHomePageRoute
+  '/_protected/_layout/images': typeof ProtectedLayoutImagesRoute
   '/_protected/_layout/users': typeof ProtectedLayoutUsersRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/_protected/_layout/': typeof ProtectedLayoutIndexRoute
@@ -149,7 +167,9 @@ export interface FileRouteTypes {
     | '/'
     | '/log-in'
     | '/sign-up'
+    | '/media/$key'
     | '/home-page'
+    | '/images'
     | '/users'
     | '/api/auth/$'
     | '/calendars/$calendarId'
@@ -163,7 +183,9 @@ export interface FileRouteTypes {
     | '/'
     | '/log-in'
     | '/sign-up'
+    | '/media/$key'
     | '/home-page'
+    | '/images'
     | '/users'
     | '/api/auth/$'
     | '/calendars/$calendarId'
@@ -177,7 +199,9 @@ export interface FileRouteTypes {
     | '/log-in'
     | '/sign-up'
     | '/_protected/_layout'
+    | '/media/$key'
     | '/_protected/_layout/home-page'
+    | '/_protected/_layout/images'
     | '/_protected/_layout/users'
     | '/api/auth/$'
     | '/_protected/_layout/'
@@ -193,6 +217,7 @@ export interface RootRouteChildren {
   ProtectedRoute: typeof ProtectedRouteWithChildren
   LogInRoute: typeof LogInRoute
   SignUpRoute: typeof SignUpRoute
+  MediaKeyRoute: typeof MediaKeyRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
@@ -226,6 +251,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedLayoutRouteImport
       parentRoute: typeof ProtectedRoute
     }
+    '/media/$key': {
+      id: '/media/$key'
+      path: '/media/$key'
+      fullPath: '/media/$key'
+      preLoaderRoute: typeof MediaKeyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_protected/_layout/': {
       id: '/_protected/_layout/'
       path: '/'
@@ -238,6 +270,13 @@ declare module '@tanstack/react-router' {
       path: '/home-page'
       fullPath: '/home-page'
       preLoaderRoute: typeof ProtectedLayoutHomePageRouteImport
+      parentRoute: typeof ProtectedLayoutRoute
+    }
+    '/_protected/_layout/images': {
+      id: '/_protected/_layout/images'
+      path: '/images'
+      fullPath: '/images'
+      preLoaderRoute: typeof ProtectedLayoutImagesRouteImport
       parentRoute: typeof ProtectedLayoutRoute
     }
     '/_protected/_layout/users': {
@@ -318,6 +357,7 @@ const ProtectedLayoutTeamsTeamIdRouteWithChildren =
 
 interface ProtectedLayoutRouteChildren {
   ProtectedLayoutHomePageRoute: typeof ProtectedLayoutHomePageRoute
+  ProtectedLayoutImagesRoute: typeof ProtectedLayoutImagesRoute
   ProtectedLayoutUsersRoute: typeof ProtectedLayoutUsersRoute
   ProtectedLayoutIndexRoute: typeof ProtectedLayoutIndexRoute
   ProtectedLayoutCalendarsCalendarIdRoute: typeof ProtectedLayoutCalendarsCalendarIdRoute
@@ -328,6 +368,7 @@ interface ProtectedLayoutRouteChildren {
 
 const ProtectedLayoutRouteChildren: ProtectedLayoutRouteChildren = {
   ProtectedLayoutHomePageRoute: ProtectedLayoutHomePageRoute,
+  ProtectedLayoutImagesRoute: ProtectedLayoutImagesRoute,
   ProtectedLayoutUsersRoute: ProtectedLayoutUsersRoute,
   ProtectedLayoutIndexRoute: ProtectedLayoutIndexRoute,
   ProtectedLayoutCalendarsCalendarIdRoute:
@@ -357,6 +398,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProtectedRoute: ProtectedRouteWithChildren,
   LogInRoute: LogInRoute,
   SignUpRoute: SignUpRoute,
+  MediaKeyRoute: MediaKeyRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport

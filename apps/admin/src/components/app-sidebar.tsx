@@ -28,6 +28,7 @@ import {
 	BlocksIcon,
 	CalendarDaysIcon,
 	HomeIcon,
+	ImagesIcon,
 	SquareKanbanIcon,
 	UsersRoundIcon,
 } from 'lucide-react';
@@ -37,6 +38,8 @@ import { UserMenu } from './user-menu';
 // would otherwise make the action arrays readonly — `checkRolePermission`
 // wants mutable ones.
 const MANAGE_USERS: PermissionRequest = { user: ['list'] };
+
+const MANAGE_MEDIA: PermissionRequest = { media: ['list'] };
 
 const sidebarItems = linkOptions([
 	{
@@ -62,6 +65,13 @@ const sidebarItems = linkOptions([
 		icon: <CalendarDaysIcon />,
 		to: '/calendars',
 		activeProps: { 'data-active': true },
+	},
+	{
+		label: 'Images',
+		icon: <ImagesIcon />,
+		to: '/images',
+		activeProps: { 'data-active': true },
+		permissions: MANAGE_MEDIA,
 	},
 	{
 		label: 'Users',
