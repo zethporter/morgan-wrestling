@@ -11,51 +11,21 @@
  * be loopback before anything runs.
  */
 import { spawnSync } from 'node:child_process';
-import { join } from 'node:path';
 import {
-	assertLoopback,
+	childEnv,
 	DATABASES,
-	DEV_TOKEN,
 	type DbName,
 	dbUrl,
-	ROOT,
+	PACKAGE_DIR,
+	reachable,
 } from './local-db';
 
-const PACKAGE_DIR: Record<DbName, string> = {
-	auth: join(ROOT, 'packages/auth'),
-	app: join(ROOT, 'packages/db'),
-};
-
-async function reachable(name: DbName) {
-	try {
-		return (await fetch(`${dbUrl(name)}/health`)).ok;
-	} catch {
-		return false;
-	}
-}
-
 function migrate(name: DbName) {
-	const url = assertLoopback(dbUrl(name), `${name} database URL`);
-	// Each drizzle.config.ts reads its own variable names; set exactly the pair
-	// it will read, and no others, so a package can never see the other's DB.
-	const env: Record<string, string> =
-		name === 'auth'
-			? {
-					TURSO_BETTER_AUTH_CONNECTION_URL: url,
-					TURSO_BETTER_AUTH_TOKEN: DEV_TOKEN,
-				}
-			: { TURSO_CONNECTION_URL: url, TURSO_TOKEN: DEV_TOKEN };
-
-	console.log(`\n== ${name}: migrating ${url} ==`);
+	console.log(`\n== ${name}: migrating ${dbUrl(name)} ==`);
 	const r = spawnSync('bun', ['--bun', 'drizzle-kit', 'migrate'], {
 		cwd: PACKAGE_DIR[name],
 		stdio: 'inherit',
-		env: {
-			// Minimal base: PATH/HOME only, not the caller's TURSO_* values.
-			PATH: process.env.PATH ?? '',
-			HOME: process.env.HOME ?? '',
-			...env,
-		},
+		env: childEnv(name),
 	});
 	if (r.status !== 0) {
 		throw new Error(`${name} migration failed (exit ${r.status})`);
