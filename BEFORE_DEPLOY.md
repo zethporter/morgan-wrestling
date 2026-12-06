@@ -6,6 +6,50 @@ to Cloudflare Workers. Until these are done, the workflow will run and fail.
 > Do not put real secret values in this file. It is committed to the repo.
 > Values live in GitHub Actions secrets and Cloudflare Worker secrets only.
 
+## Local development is separate
+
+The values in `apps/*/.dev.vars` (and the `http://127.0.0.1` Turso URLs, token
+`local`, and dummy Google credentials in the `*.example` files) are for local
+development only. Never push them to the Worker. See "Local development" in the
+root `README.md`.
+
+**Auth schema migrations are not applied by deploys.** When the auth schema
+changes (e.g. the `must_change_password` column and `rate_limit` table), run
+`db:migrate` against the production auth database **before** merging to
+`master`, because the deploy workflow ships the new code immediately and it
+expects the new columns.
+
+## Users, admins and lockout recovery
+
+Sign-up is disabled and Google sign-in only works for existing accounts, so
+**every account is created by an admin** (Users page -> Add user). There is no
+self-service path in.
+
+The auth database needs at least one active `admin`. The app stops an admin from
+demoting, disabling or deleting themselves, so you can't lock yourself out from
+the UI, but it can still happen (e.g. the only admin is deleted by hand, or
+their password is lost). To recover, promote an existing user from the Turso
+shell, against the **auth** database:
+
+```sql
+UPDATE user
+SET role = 'admin', banned = 0, ban_reason = NULL, ban_expires = NULL
+WHERE email = 'someone@example.com';
+```
+
+Then ask them to use "Force password reset" on themselves from another admin, or
+sign in with Google if that account is linked.
+
+**Empty production auth database** (no users at all): nobody can be created
+through the app. Temporarily remove `disableImplicitSignUp: true` from the
+Google provider in `packages/auth/src/config.ts`, deploy, sign in once with
+Google, run the SQL above to make that account an admin, then restore the line
+and redeploy. Do this only when the database really is empty.
+
+Admin-created accounts get a generated temporary password and are flagged to
+change it at first sign-in. The password is shown once in the dialog and never
+stored or logged in plain text; if it is lost, use "Force password reset".
+
 ## How env vars are split
 
 The build and the runtime need different things, and getting this backwards is

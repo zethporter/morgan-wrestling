@@ -1,17 +1,14 @@
 import { queryOptions } from '@tanstack/react-query';
-import { getUsersPage } from './auth-fns';
+import { getUserDetail, getUsersPage, type UsersPageParams } from './user-fns';
 
-export const userPageQueryOptions =
-	// 	({
-	// 	page,
-	// 	pageSize,
-	// }: {
-	// 	page: number;
-	// 	pageSize: number;
-	// }) =>
+export const userPageQueryOptions = (params: UsersPageParams = {}) =>
 	queryOptions({
-		queryKey: ['users-page'],
-		queryFn: async () => {
-			return await getUsersPage({ data: { page: 1, pageSize: 10 } });
-		},
+		queryKey: ['users-page', params],
+		queryFn: () => getUsersPage({ data: params }),
+	});
+
+export const userDetailQueryOptions = (id: string) =>
+	queryOptions({
+		queryKey: ['user-detail', id],
+		queryFn: () => getUserDetail({ data: { id } }),
 	});

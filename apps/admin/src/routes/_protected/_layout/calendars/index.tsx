@@ -4,8 +4,11 @@ import {
 	LAST_CALENDAR_KEY,
 	NO_CALENDARS,
 } from '#/lib/calendar-opts';
+import { redirectUnlessAllowed } from '#/lib/route-guards';
 
 export const Route = createFileRoute('/_protected/_layout/calendars/')({
+	beforeLoad: ({ context }) =>
+		redirectUnlessAllowed(context.user.role, { calendar: ['read'] }),
 	loader: async ({ context }) => {
 		const calendars =
 			(await context.queryClient.query(calendarsQueryOptions)) ?? [];

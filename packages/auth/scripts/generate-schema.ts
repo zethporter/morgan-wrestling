@@ -18,7 +18,7 @@ import { join } from 'node:path';
 
 // Pinned to the installed better-auth so the generator can't drift ahead of
 // the runtime that consumes the schema.
-const CLI_VERSION = '1.6.26';
+const CLI_VERSION = '1.7.7';
 
 const PKG_DIR = join(import.meta.dirname, '..');
 const OUTPUT = join(PKG_DIR, 'src/schema.ts');
