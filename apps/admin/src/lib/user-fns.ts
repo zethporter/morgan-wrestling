@@ -175,17 +175,51 @@ export const getUsersPage = createServerFn({ method: 'GET' })
 			}),
 	);
 
+/** The fields of better-auth's session row that this file relies on. */
+interface RawSession {
+	id: string;
+	token: string;
+	createdAt: Date;
+	expiresAt: Date;
+	ipAddress?: string | null;
+	userAgent?: string | null;
+}
+
+export interface UserSessionSummary {
+	id: string;
+	createdAt: Date;
+	expiresAt: Date;
+	ipAddress: string | null;
+	userAgent: string | null;
+}
+
+/**
+ * Sessions are summarised on purpose: `token` is a bearer credential and never
+ * leaves the server. Revocation addresses a session by id (see
+ * `revokeSessionFn`), and the token is looked up server-side.
+ */
 export const getUserDetail = createServerFn({ method: 'GET' })
 	.validator(userIdSchema)
 	.handler(({ data }) =>
-		guarded({ user: ['get', 'list'], session: ['list'] }, async (ctx) => {
-			const { auth, headers } = ctx;
-			const [user, sessions] = await Promise.all([
-				auth.api.getUser({ query: { id: data.id }, headers }),
-				auth.api.listUserSessions({ body: { userId: data.id }, headers }),
-			]);
-			return { user, sessions: sessions.sessions };
-		}),
+		guarded(
+			{ user: ['get', 'list'], session: ['list'] },
+			async ({ auth, headers }) => {
+				const result = (await auth.api.listUserSessions({
+					body: { userId: data.id },
+					headers,
+				})) as { sessions: Array<RawSession> };
+				const sessions: Array<UserSessionSummary> = result.sessions.map(
+					(s) => ({
+						id: s.id,
+						createdAt: s.createdAt,
+						expiresAt: s.expiresAt,
+						ipAddress: s.ipAddress ?? null,
+						userAgent: s.userAgent ?? null,
+					}),
+				);
+				return { sessions };
+			},
+		),
 	);
 
 // ---------------------------------------------------------------------------
@@ -322,20 +356,36 @@ export const forcePasswordResetFn = createServerFn({ method: 'POST' })
 		),
 	);
 
-const revokeSessionSchema = z.object({ sessionToken: z.string().min(1) });
+const revokeSessionSchema = z.object({
+	userId: z.string().min(1),
+	sessionId: z.string().min(1),
+});
 
 export const revokeSessionFn = createServerFn({ method: 'POST' })
 	.validator(revokeSessionSchema)
 	.handler(({ data }) =>
-		guarded({ session: ['revoke'] }, async ({ auth, actorId, headers }) => {
-			await auth.api.revokeUserSession({
-				body: { sessionToken: data.sessionToken },
-				headers,
-			});
-			// Token is a credential: log that it happened, not what it was.
-			audit(actorId, 'revoke-session', 'n/a');
-			return { ok: true as const };
-		}),
+		guarded(
+			{ session: ['list', 'revoke'] },
+			async ({ auth, actorId, headers }) => {
+				assertNotSelf(actorId, data.userId, 'revoke sessions for');
+				// Resolve the token server-side, and only from this user's own
+				// sessions, so a caller can't revoke an arbitrary session by id.
+				const { sessions } = (await auth.api.listUserSessions({
+					body: { userId: data.userId },
+					headers,
+				})) as { sessions: Array<RawSession> };
+				const target = sessions.find((s) => s.id === data.sessionId);
+				if (!target) {
+					throw new AuthError('Session not found', 404);
+				}
+				await auth.api.revokeUserSession({
+					body: { sessionToken: target.token },
+					headers,
+				});
+				audit(actorId, 'revoke-session', data.userId);
+				return { ok: true as const };
+			},
+		),
 	);
 
 export const revokeAllSessionsFn = createServerFn({ method: 'POST' })

@@ -39,6 +39,13 @@ when it exists. Your `.env` / `.env.local` may hold production credentials, so
 server's first query hits the local DB after you create it, and restart the dev
 server after editing it.
 
+## Sign-in rate limit
+
+Sign-in is limited to 5 attempts a minute per client IP, keyed on Cloudflare's
+`cf-connecting-ip`. Locally there is no such header, so every request shares
+one bucket: if you sign in repeatedly you'll see "Too many attempts" for up to a
+minute. For scripted tests, send a distinct `cf-connecting-ip` header per client.
+
 ## Commands
 
 | Command | What it does |

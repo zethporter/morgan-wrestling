@@ -1,10 +1,14 @@
+import { Button } from '@morgan-wrestling/ui/components/ui/button';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute, redirect } from '@tanstack/react-router';
-import { UsersRoundIcon } from 'lucide-react';
-import { useCallback } from 'react';
+import { UserPlusIcon, UsersRoundIcon } from 'lucide-react';
+import { useCallback, useMemo, useState } from 'react';
+import { CreateUserDialog } from '#/components/users/create-user-dialog';
+import { UserManageDialog } from '#/components/users/user-manage-dialog';
 import { UsersPagination } from '#/components/users/users-pagination';
 import { UsersTable, UsersTableSkeleton } from '#/components/users/users-table';
 import { UsersToolbar } from '#/components/users/users-toolbar';
+import { viewerCapabilities } from '#/components/users/viewer';
 import { checkPermission } from '#/lib/auth-fns';
 import { userPageQueryOptions } from '#/lib/auth-opts';
 import {
@@ -53,17 +57,23 @@ export const Route = createFileRoute('/_protected/_layout/users')({
 	component: RouteComponent,
 });
 
-function UsersHeader({ total }: { total?: number }) {
+function UsersHeader({ total, onAdd }: { total?: number; onAdd?: () => void }) {
 	return (
-		<div className='flex items-baseline justify-between gap-2'>
+		<div className='flex items-center justify-between gap-2'>
 			<h1 className='flex items-center gap-2 text-2xl font-bold'>
 				<UsersRoundIcon />
 				<span>Users</span>
+				{total !== undefined && (
+					<span className='text-sm font-normal text-muted-foreground'>
+						{total} {total === 1 ? 'user' : 'users'}
+					</span>
+				)}
 			</h1>
-			{total !== undefined && (
-				<span className='text-sm text-muted-foreground'>
-					{total} {total === 1 ? 'user' : 'users'}
-				</span>
+			{onAdd && (
+				<Button size='sm' onClick={onAdd}>
+					<UserPlusIcon />
+					Add user
+				</Button>
 			)}
 		</div>
 	);
@@ -85,6 +95,12 @@ function RouteComponent() {
 	const search = resolveUsersSearch(rawSearch);
 	const navigate = Route.useNavigate();
 	const { user: currentUser } = Route.useRouteContext();
+	const [managingId, setManagingId] = useState<string | null>(null);
+	const [creating, setCreating] = useState(false);
+	const can = useMemo(
+		() => viewerCapabilities(currentUser.role),
+		[currentUser.role],
+	);
 	const { data } = useSuspenseQuery(
 		userPageQueryOptions(toUsersQuery(rawSearch)),
 	);
@@ -122,7 +138,10 @@ function RouteComponent() {
 
 	return (
 		<div className='flex h-full flex-col gap-4 p-4'>
-			<UsersHeader total={data.total} />
+			<UsersHeader
+				total={data.total}
+				onAdd={can.create ? () => setCreating(true) : undefined}
+			/>
 			<UsersToolbar search={search} onChange={update} />
 			<div className='grow overflow-auto rounded-md border border-foreground/10'>
 				<UsersTable
@@ -130,6 +149,7 @@ function RouteComponent() {
 					currentUserId={currentUser.id}
 					search={search}
 					onSort={onSort}
+					onManage={(user) => setManagingId(user.id)}
 					hasFilters={hasFilters}
 					onClearFilters={() =>
 						update({ q: undefined, role: undefined, status: undefined })
@@ -143,6 +163,15 @@ function RouteComponent() {
 				totalPages={data.totalPages}
 				onPageChange={(page) => update({ page })}
 			/>
+			<UserManageDialog
+				// Looked up from the live list so a role change or ban shows up in
+				// the open dialog; a deleted user (or a page change) closes it.
+				user={data.users.find((u) => u.id === managingId) ?? null}
+				viewerId={currentUser.id}
+				can={can}
+				onOpenChange={(open) => !open && setManagingId(null)}
+			/>
+			<CreateUserDialog open={creating} onOpenChange={setCreating} />
 		</div>
 	);
 }
