@@ -6,6 +6,7 @@ import {
 	CardFooter,
 	CardTitle,
 } from '@morgan-wrestling/ui/components/ui/card';
+import { toast } from '@morgan-wrestling/ui/components/ui/toast';
 import { useAppForm } from '@morgan-wrestling/ui/hooks/use-form';
 import { createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
@@ -35,11 +36,19 @@ function RouteComponent() {
 			onSubmit: loginSchema,
 		},
 		onSubmit: async ({ value }) => {
-			await authClient.signIn.email({
+			// better-auth reports failure in the result rather than throwing, so
+			// without this a bad login did nothing at all.
+			const { error } = await authClient.signIn.email({
 				email: value.username,
 				password: value.password,
 				callbackURL: redirect,
 			});
+			if (error) {
+				toast.add({
+					type: 'error',
+					description: error.message || 'Could not log in. Try again.',
+				});
+			}
 		},
 	});
 
