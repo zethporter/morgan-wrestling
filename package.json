@@ -10,7 +10,11 @@
   "scripts": {
     "check": "biome check",
     "format": "biome format",
-    "lint": "biome lint"
+    "lint": "biome lint",
+    "db:local:up": "scripts/db-local.sh up",
+    "db:local:down": "scripts/db-local.sh down",
+    "db:local:reset": "scripts/db-local.sh reset",
+    "db:local:migrate": "scripts/db-local.sh migrate"
   },
   "workspaces": ["apps/*", "packages/*"]
 }

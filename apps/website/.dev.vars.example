@@ -1,0 +1,8 @@
+# Local development only. Copy to `.dev.vars`:  cp .dev.vars.example .dev.vars
+#
+# Without this file the website reads `.env.local`, which may point at the REAL
+# database. This points it at the local one instead (`bun run db:local:up`).
+# `.dev.vars` is gitignored.
+
+TURSO_CONNECTION_URL=http://127.0.0.1:8080
+TURSO_TOKEN=local

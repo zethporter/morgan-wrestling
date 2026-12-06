@@ -1,0 +1,33 @@
+# Local development databases: two libSQL servers, matching what the apps expect
+# in `apps/*/.dev.vars`.
+#
+#   bun run db:local:up        start both (and migrate)
+#   bun run db:local:down      stop them; data is kept in the named volumes
+#   bun run db:local:reset     stop them AND delete their data
+#
+# Works with podman or docker (see scripts/db-local.sh).
+name: morgan-wrestling
+
+services:
+  app-db:
+    container_name: mw-dev-app
+    image: ghcr.io/tursodatabase/libsql-server:latest
+    # Loopback only: these have no auth, so they must not listen on the LAN.
+    ports:
+      - '127.0.0.1:8080:8080'
+    volumes:
+      - app-db-data:/var/lib/sqld
+    restart: unless-stopped
+
+  auth-db:
+    container_name: mw-dev-auth
+    image: ghcr.io/tursodatabase/libsql-server:latest
+    ports:
+      - '127.0.0.1:8081:8080'
+    volumes:
+      - auth-db-data:/var/lib/sqld
+    restart: unless-stopped
+
+volumes:
+  app-db-data:
+  auth-db-data:
