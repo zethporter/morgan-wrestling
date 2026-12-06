@@ -13,6 +13,7 @@ import { Route as LayoutRouteImport } from './routes/_layout'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as LayoutIndexRouteImport } from './routes/_layout/index'
+import { Route as MediaKeyRouteImport } from './routes/media/$key'
 import { Route as LayoutCalendarIndexRouteImport } from './routes/_layout/calendar/index'
 import { Route as LayoutCalendarCalendarIdRouteImport } from './routes/_layout/calendar/$calendarId'
 import { Route as LayoutTeamsIndexRouteImport } from './routes/_layout/teams/index'
@@ -38,6 +39,11 @@ const LayoutIndexRoute = LayoutIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => LayoutRoute,
+} as any)
+const MediaKeyRoute = MediaKeyRouteImport.update({
+  id: '/media/$key',
+  path: '/media/$key',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const LayoutCalendarIndexRoute = LayoutCalendarIndexRouteImport.update({
   id: '/calendar/',
@@ -77,6 +83,7 @@ export interface FileRoutesByFullPath {
   '/': typeof LayoutIndexRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/media/$key': typeof MediaKeyRoute
   '/calendar/$calendarId': typeof LayoutCalendarCalendarIdRoute
   '/teams/$teamSlug': typeof LayoutTeamsTeamSlugRouteWithChildren
   '/calendar/': typeof LayoutCalendarIndexRoute
@@ -87,6 +94,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/media/$key': typeof MediaKeyRoute
   '/': typeof LayoutIndexRoute
   '/calendar/$calendarId': typeof LayoutCalendarCalendarIdRoute
   '/calendar': typeof LayoutCalendarIndexRoute
@@ -99,6 +107,7 @@ export interface FileRoutesById {
   '/_layout': typeof LayoutRouteWithChildren
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/media/$key': typeof MediaKeyRoute
   '/_layout/': typeof LayoutIndexRoute
   '/_layout/calendar/$calendarId': typeof LayoutCalendarCalendarIdRoute
   '/_layout/teams/$teamSlug': typeof LayoutTeamsTeamSlugRouteWithChildren
@@ -113,6 +122,7 @@ export interface FileRouteTypes {
     | '/'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/media/$key'
     | '/calendar/$calendarId'
     | '/teams/$teamSlug'
     | '/calendar/'
@@ -123,6 +133,7 @@ export interface FileRouteTypes {
   to:
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/media/$key'
     | '/'
     | '/calendar/$calendarId'
     | '/calendar'
@@ -134,6 +145,7 @@ export interface FileRouteTypes {
     | '/_layout'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/media/$key'
     | '/_layout/'
     | '/_layout/calendar/$calendarId'
     | '/_layout/teams/$teamSlug'
@@ -147,6 +159,7 @@ export interface RootRouteChildren {
   LayoutRoute: typeof LayoutRouteWithChildren
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  MediaKeyRoute: typeof MediaKeyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -178,6 +191,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof LayoutIndexRouteImport
       parentRoute: typeof LayoutRoute
+    }
+    '/media/$key': {
+      id: '/media/$key'
+      path: '/media/$key'
+      fullPath: '/media/$key'
+      preLoaderRoute: typeof MediaKeyRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_layout/calendar/': {
       id: '/_layout/calendar/'
@@ -260,6 +280,7 @@ const rootRouteChildren: RootRouteChildren = {
   LayoutRoute: LayoutRouteWithChildren,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  MediaKeyRoute: MediaKeyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

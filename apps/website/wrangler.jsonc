@@ -13,5 +13,11 @@
   // domain is the only way in.
   "workers_dev": false,
   "main": "@tanstack/react-start/server-entry",
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Uploaded images. Create the bucket once with
+  // `bunx wrangler r2 bucket create morgan-wrestling-media`; both apps bind the
+  // same one (admin writes, website serves). `wrangler dev` simulates it locally.
+  "r2_buckets": [
+    { "binding": "MEDIA", "bucket_name": "morgan-wrestling-media" }
+  ]
 }
