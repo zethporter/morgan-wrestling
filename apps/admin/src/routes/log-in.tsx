@@ -4,12 +4,14 @@ import {
 	CardContent,
 	CardDescription,
 	CardFooter,
+	CardHeader,
 	CardTitle,
 } from '@morgan-wrestling/ui/components/ui/card';
 import { toast } from '@morgan-wrestling/ui/components/ui/toast';
 import { useAppForm } from '@morgan-wrestling/ui/hooks/use-form';
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import { z } from 'zod';
+import { safeRedirect } from '#/lib/safe-redirect';
 
 const loginSchema = z.object({
 	username: z.email(),
@@ -41,63 +43,82 @@ function RouteComponent() {
 			const { error } = await authClient.signIn.email({
 				email: value.username,
 				password: value.password,
-				callbackURL: redirect,
 			});
 			if (error) {
 				toast.add({
 					type: 'error',
 					description: error.message || 'Could not log in. Try again.',
 				});
+				return;
 			}
+			window.location.assign(safeRedirect(redirect));
 		},
 	});
 
 	return (
-		<div className='w-full h-screen flex flex-col justify-center items-center'>
-			<Card>
-				<CardContent>
-					<form
-						onSubmit={(e) => {
-							e.preventDefault();
-							form.handleSubmit();
-						}}
-					>
-						<CardTitle>Sign Up</CardTitle>
-						<CardDescription>
-							Please sign in to Edit the Morgan Wrestling page
-						</CardDescription>
-						<div className='flex gap-2 py-2 flex-col'>
-							<form.AppField
-								name='username'
-								children={(field) => <field.FormInput placeholder='Email' />}
-							/>
-							<form.AppField
-								name='password'
-								children={(field) => (
-									<field.FormInput placeholder='Password' type='password' />
-								)}
-							/>
-						</div>
-					</form>
-				</CardContent>
-				<form.AppForm>
-					<CardFooter className='flex flex-col gap-2'>
-						<form.SubmitButton
-							className='w-full'
-							onClick={() => form.handleSubmit()}
-						>
-							Log In
-						</form.SubmitButton>
-						<form.GoogleSignInButton
-							onClick={async () =>
-								await authClient.signIn.social({
-									provider: 'google',
-									callbackURL: redirect,
-								})
-							}
+		<div className='flex h-screen w-full flex-col items-center justify-center p-4'>
+			<Card className='w-full max-w-sm'>
+				<CardHeader>
+					<CardTitle>Log in</CardTitle>
+					<CardDescription>
+						Please log in to edit the Morgan Wrestling site.
+					</CardDescription>
+				</CardHeader>
+				<form
+					noValidate
+					onSubmit={(e) => {
+						e.preventDefault();
+						form.handleSubmit();
+					}}
+				>
+					<CardContent className='flex flex-col gap-4'>
+						<form.AppField
+							name='username'
+							children={(field) => (
+								<field.FormInput
+									label='Email'
+									type='email'
+									placeholder='you@example.com'
+									autoComplete='email'
+								/>
+							)}
 						/>
-					</CardFooter>
-				</form.AppForm>
+						<form.AppField
+							name='password'
+							children={(field) => (
+								<field.FormInput
+									label='Password'
+									type='password'
+									placeholder='Your password'
+									autoComplete='current-password'
+								/>
+							)}
+						/>
+					</CardContent>
+					<form.AppForm>
+						<CardFooter className='flex flex-col gap-3 pt-4'>
+							<form.SubmitButton className='w-full'>Log in</form.SubmitButton>
+							<form.GoogleSignInButton
+								onClick={async () =>
+									await authClient.signIn.social({
+										provider: 'google',
+										callbackURL: redirect,
+									})
+								}
+							/>
+							<p className='text-center text-muted-foreground text-sm'>
+								Need an account?{' '}
+								<Link
+									to='/sign-up'
+									search={{ redirect }}
+									className='underline underline-offset-4'
+								>
+									Sign up
+								</Link>
+							</p>
+						</CardFooter>
+					</form.AppForm>
+				</form>
 			</Card>
 		</div>
 	);
