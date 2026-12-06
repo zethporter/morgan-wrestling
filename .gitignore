@@ -14,3 +14,6 @@ dist-ssr
 __unconfig*
 todos.json
 *.db
+
+# Local wrangler/Vite secrets
+.dev.vars
